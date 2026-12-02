@@ -1,0 +1,61 @@
+# 📔 Diário de Viagens
+
+Aplicativo Android desenvolvido em **Java** para a disciplina de **Programação III** da **UEMG — Passos**.
+
+O app permite registrar os lugares visitados, guardando **foto**, **localização GPS**, **data** e **observações** de cada viagem.
+
+> 🚧 Projeto em desenvolvimento — cada etapa é commitada separadamente.
+
+---
+
+## ✨ Funcionalidades planejadas
+
+- [x] Tela inicial com estado vazio
+- [ ] Cadastro, edição e exclusão de viagens com **SQLite** (padrão DAO)
+- [ ] Foto tirada pela **câmera** do aparelho (`FileProvider`)
+- [ ] Captura da **localização atual** com `LocationManager`
+- [ ] Mapa com marcadores usando **osmdroid** e internet
+- [ ] Tela de detalhes com foto, data, local e observações
+
+## 🛠️ Tecnologias
+
+| Item | Versão |
+|---|---|
+| Linguagem | Java 11 |
+| Android mínimo | API 23 (Android 6.0) |
+| Compile / Target SDK | 36 |
+| Interface | AppCompat + Material 3 |
+| Banco local | SQLite (`SQLiteOpenHelper` + DAO) |
+| Mapa | osmdroid 6.1.10 |
+| Build | Gradle 9.6.0 + AGP 9.5.1 |
+
+> ℹ️ O SDK e a versão do Android seguem os projetos da disciplina (`compileSdk 36`, `minSdk 23`, `targetSdk 36`). O AGP/Gradle foram atualizados apenas para serem compatíveis com o Android Studio 2026.2 instalado no ambiente.
+
+## ▶️ Como executar
+
+1. Abra a pasta do projeto no **Android Studio**.
+2. Aguarde o *Gradle Sync*.
+3. Selecione um emulador ou celular com depuração USB.
+4. Clique em **Run** (`Shift + F10`).
+
+Ou pela linha de comando:
+
+```bash
+./gradlew assembleDebug
+```
+
+## 📦 Estrutura
+
+```
+app/src/main/
+├── java/br/edu/uemg/diariodeviagens/
+│   └── MainActivity.java
+└── res/
+    ├── layout/activity_main.xml
+    ├── values/...
+    └── ...
+```
+
+## 👤 Autor
+
+Projeto individual — **Turie** · Sistemas de Informação · UEMG Passos.

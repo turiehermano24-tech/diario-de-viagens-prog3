@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Diário de Viagens</string>
+
+    <string name="home_title">Diário de Viagens</string>
+    <string name="home_subtitle">Registre os lugares que você visitou</string>
+
+    <string name="empty_title">Nenhuma viagem registrada</string>
+    <string name="empty_description">Toque no botão abaixo para criar o seu primeiro registro com foto, localização e observações.</string>
+
+    <string name="btn_primeira_viagem">Registrar primeira viagem</string>
+    <string name="etapa_em_construcao">Em construção: o cadastro de viagens chega na próxima etapa.</string>
+
+    <string name="cd_mapa">Ícone de localização</string>
+</resources>
