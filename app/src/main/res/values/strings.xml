@@ -7,8 +7,11 @@
     <string name="empty_title">Nenhuma viagem registrada</string>
     <string name="empty_description">Toque no botão abaixo para criar o seu primeiro registro com foto, localização e observações.</string>
 
-    <string name="btn_primeira_viagem">Registrar primeira viagem</string>
+    <string name="btn_adicionar_viagem">Adicionar viagem</string>
     <string name="etapa_em_construcao">Em construção: o cadastro de viagens chega na próxima etapa.</string>
+
+    <string name="local_nao_informado">Local não informado</string>
+    <string name="abrindo_detalhes">Abrir detalhes de: %1$s</string>
 
     <string name="cd_mapa">Ícone de localização</string>
 </resources>

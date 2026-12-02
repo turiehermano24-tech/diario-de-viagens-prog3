@@ -12,7 +12,7 @@ O app permite registrar os lugares visitados, guardando **foto**, **localizaçã
 
 - [x] Tela inicial com estado vazio
 - [x] Banco **SQLite** com `Model` + `DAO` (salvar, alterar, deletar, listar e buscar)
-- [ ] Listagem das viagens na tela inicial
+- [x] Listagem das viagens na tela inicial com adapter customizado
 - [ ] Tela de cadastro e edição com validação
 - [ ] Foto tirada pela **câmera** do aparelho (`FileProvider`)
 - [ ] Captura da **localização atual** com `LocationManager`
@@ -67,10 +67,12 @@ Banco `diariodeviagens`, tabela `viagens`:
 app/src/main/
 ├── java/br/edu/uemg/diariodeviagens/
 │   ├── MainActivity.java
+│   ├── Adapter/ViagemAdapter.java
 │   ├── Model/Viagem.java
 │   └── DAO/ViagemDAO.java
 └── res/
     ├── layout/activity_main.xml
+    ├── layout/item_viagem.xml
     ├── values/...
     └── ...
 ```
