@@ -11,7 +11,9 @@ O app permite registrar os lugares visitados, guardando **foto**, **localizaçã
 ## ✨ Funcionalidades planejadas
 
 - [x] Tela inicial com estado vazio
-- [ ] Cadastro, edição e exclusão de viagens com **SQLite** (padrão DAO)
+- [x] Banco **SQLite** com `Model` + `DAO` (salvar, alterar, deletar, listar e buscar)
+- [ ] Listagem das viagens na tela inicial
+- [ ] Tela de cadastro e edição com validação
 - [ ] Foto tirada pela **câmera** do aparelho (`FileProvider`)
 - [ ] Captura da **localização atual** com `LocationManager`
 - [ ] Mapa com marcadores usando **osmdroid** e internet
@@ -44,12 +46,29 @@ Ou pela linha de comando:
 ./gradlew assembleDebug
 ```
 
+## 🗃️ Banco de dados
+
+Banco `diariodeviagens`, tabela `viagens`:
+
+| Coluna | Tipo | Descrição |
+|---|---|---|
+| `id` | INTEGER PK AUTOINCREMENT | Identificador |
+| `titulo` | TEXT NOT NULL | Título da viagem |
+| `local` | TEXT | Nome do lugar |
+| `data` | TEXT NOT NULL | Data da visita |
+| `observacoes` | TEXT | Anotações livres |
+| `latitude` | REAL NOT NULL DEFAULT 0 | Latitude do GPS |
+| `longitude` | REAL NOT NULL DEFAULT 0 | Longitude do GPS |
+| `caminho_foto` | TEXT | Caminho da foto salva |
+
 ## 📦 Estrutura
 
 ```
 app/src/main/
 ├── java/br/edu/uemg/diariodeviagens/
-│   └── MainActivity.java
+│   ├── MainActivity.java
+│   ├── Model/Viagem.java
+│   └── DAO/ViagemDAO.java
 └── res/
     ├── layout/activity_main.xml
     ├── values/...
