@@ -21,6 +21,14 @@
     <string name="hint_local">Ex.: Passos - MG</string>
     <string name="label_data">Data *</string>
     <string name="hint_data">dd/mm/aaaa</string>
+    <string name="label_foto">Foto</string>
+    <string name="foto_da_viagem">Foto da viagem</string>
+    <string name="btn_tirar_foto">Tirar foto</string>
+    <string name="btn_trocar_foto">Trocar foto</string>
+    <string name="permissao_camera_negada">Permissão de câmera negada</string>
+    <string name="camera_indisponivel">Nenhum aplicativo de câmera disponível</string>
+    <string name="erro_foto">Não foi possível salvar a foto</string>
+
     <string name="label_observacoes">Observações</string>
     <string name="hint_observacoes">O que você viu e sentiu nesse lugar?</string>
     <string name="campos_obrigatorios">* Campos obrigatórios</string>

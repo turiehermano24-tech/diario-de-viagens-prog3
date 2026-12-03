@@ -14,7 +14,7 @@ O app permite registrar os lugares visitados, guardando **foto**, **localizaçã
 - [x] Banco **SQLite** com `Model` + `DAO` (salvar, alterar, deletar, listar e buscar)
 - [x] Listagem das viagens na tela inicial com adapter customizado
 - [x] Formulário de cadastro/edição com validação e `DatePickerDialog`
-- [ ] Foto tirada pela **câmera** do aparelho (`FileProvider`)
+- [x] Foto tirada pela **câmera** do aparelho (`FileProvider`)
 - [ ] Captura da **localização atual** com `LocationManager`
 - [ ] Mapa com marcadores usando **osmdroid** e internet
 - [ ] Tela de detalhes com foto, data, local e observações
@@ -45,6 +45,16 @@ Ou pela linha de comando:
 ```bash
 ./gradlew assembleDebug
 ```
+
+## 🔐 Permissões
+
+| Permissão | Uso |
+|---|---|
+| `CAMERA` | Tirar a foto da viagem |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Obter a localização atual (próxima etapa) |
+| `INTERNET` / `ACCESS_NETWORK_STATE` | Carregar o mapa osmdroid (próxima etapa) |
+
+As fotos são salvas em `getExternalFilesDir("midias")` e compartilhadas com a câmera via `FileProvider`.
 
 ## 🗃️ Banco de dados
 
