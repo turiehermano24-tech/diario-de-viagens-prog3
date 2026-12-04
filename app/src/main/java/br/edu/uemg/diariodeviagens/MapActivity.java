@@ -89,6 +89,7 @@ public class MapActivity extends AppCompatActivity {
             }
             marcador.setSnippet(local + " • " + viagem.getData());
             marcador.setOnMarkerClickListener((m, map) -> {
+                map.getController().animateTo(m.getPosition());
                 m.showInfoWindow();
                 return true;
             });

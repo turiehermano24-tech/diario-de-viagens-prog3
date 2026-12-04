@@ -13,7 +13,19 @@
     <string name="mapa_sem_viagens">Nenhuma viagem com localização registrada ainda.</string>
     <string name="mapa_osm_credito">© OpenStreetMap</string>
     <string name="local_nao_informado">Local não informado</string>
-    <string name="abrindo_detalhes">Abrir detalhes de: %1$s</string>
+
+    <string name="detalhes_da_viagem">Detalhes da viagem</string>
+    <string name="btn_editar">Editar</string>
+    <string name="btn_excluir">Excluir</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="btn_ver_no_mapa">Ver no mapa</string>
+    <string name="sem_foto">Nenhuma foto registrada</string>
+    <string name="sem_observacoes">Sem observações</string>
+    <string name="viagem_nao_encontrada">Viagem não encontrada.</string>
+    <string name="confirmar_exclusao_titulo">Excluir viagem?</string>
+    <string name="confirmar_exclusao_mensagem">A viagem \"%1$s\" será removida permanentemente.</string>
+    <string name="viagem_excluida">Viagem excluída.</string>
+    <string name="erro_excluir">Não foi possível excluir: %1$s</string>
 
     <string name="nova_viagem">Nova viagem</string>
     <string name="editar_viagem">Editar viagem</string>
@@ -37,7 +49,7 @@
     <string name="localizacao_nao_capturada">Nenhuma localização capturada</string>
     <string name="btn_usar_localizacao">Usar localização atual</string>
     <string name="btn_atualizar_localizacao">Atualizar localização</string>
-    <string name="obtendo_localizacao">Obtendo localização...</string>
+    <string name="obtendo_localizacao">Obtendo localização…</string>
     <string name="localizacao_capturada">Latitude: %1$s\nLongitude: %2$s</string>
     <string name="localizacao_sucesso">Localização capturada!</string>
     <string name="localizacao_indisponivel">Ative a localização do aparelho e tente novamente</string>

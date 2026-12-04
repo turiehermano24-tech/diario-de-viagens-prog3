@@ -46,6 +46,11 @@
             android:exported="false"
             android:label="@string/mapa_das_viagens" />
 
+        <activity
+            android:name=".DetalhesActivity"
+            android:exported="false"
+            android:label="@string/detalhes_da_viagem" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

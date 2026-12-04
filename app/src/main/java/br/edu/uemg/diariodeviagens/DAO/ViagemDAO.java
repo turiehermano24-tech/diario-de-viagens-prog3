@@ -84,7 +84,13 @@ public class ViagemDAO extends SQLiteOpenHelper {
             values.put("caminho_foto", viagem.getCaminhoFoto());
 
             String[] args = {viagem.getId().toString()};
-            getWritableDatabase().update("viagens", values, "id=?", args);
+            int linhas = getWritableDatabase().update(
+                    "viagens", values, "id=?", args
+            );
+            if (linhas <= 0) {
+                msmErro = "Viagem não encontrada";
+                return false;
+            }
             return true;
         } catch (Exception e) {
             msmErro = e.getMessage();
@@ -99,7 +105,11 @@ public class ViagemDAO extends SQLiteOpenHelper {
         }
         try {
             String[] args = {viagem.getId().toString()};
-            getWritableDatabase().delete("viagens", "id=?", args);
+            int linhas = getWritableDatabase().delete("viagens", "id=?", args);
+            if (linhas <= 0) {
+                msmErro = "Viagem não encontrada";
+                return false;
+            }
             return true;
         } catch (Exception e) {
             msmErro = e.getMessage();

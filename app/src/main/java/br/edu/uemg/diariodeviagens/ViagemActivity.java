@@ -250,7 +250,12 @@ public class ViagemActivity extends AppCompatActivity {
     }
 
     private File obterPastaMidias() {
-        File pasta = new File(getExternalFilesDir(null), "midias");
+        File base = getExternalFilesDir(null);
+        if (base == null) {
+            base = getFilesDir();
+        }
+
+        File pasta = new File(base, "midias");
         if (!pasta.exists()) {
             pasta.mkdirs();
         }

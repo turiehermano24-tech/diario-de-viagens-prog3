@@ -23,7 +23,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/voltar"
             android:src="@drawable/ic_arrow_back"
-            android:tint="?attr/colorOnSurface" />
+            app:tint="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/txtTituloTela"
@@ -67,6 +67,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
                 android:hint="@string/hint_titulo"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences"
                 android:maxLines="1" />
 
@@ -85,6 +86,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
                 android:hint="@string/hint_local"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences"
                 android:maxLines="1" />
 
@@ -109,6 +111,7 @@
                 android:drawableTint="?attr/colorPrimary"
                 android:focusable="false"
                 android:hint="@string/hint_data"
+                android:importantForAutofill="no"
                 android:inputType="none" />
 
             <TextView
@@ -181,6 +184,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="top|start"
                 android:hint="@string/hint_observacoes"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
                 android:minLines="4" />
 

@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -31,11 +30,9 @@ public class MainActivity extends AppCompatActivity {
 
         listaViagensView.setOnItemClickListener((adapterView, view, position, id) -> {
             Viagem viagem = (Viagem) adapterView.getItemAtPosition(position);
-            Toast.makeText(
-                    this,
-                    getString(R.string.abrindo_detalhes, viagem.getTitulo()),
-                    Toast.LENGTH_SHORT
-            ).show();
+            Intent intent = new Intent(this, DetalhesActivity.class);
+            intent.putExtra(DetalhesActivity.EXTRA_VIAGEM, viagem);
+            startActivity(intent);
         });
 
         Button btnNovaViagem = findViewById(R.id.btnNovaViagem);
