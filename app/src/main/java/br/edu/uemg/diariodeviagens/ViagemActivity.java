@@ -6,8 +6,13 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.view.View;
 import android.widget.EditText;
@@ -16,6 +21,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -26,6 +32,7 @@ import com.google.android.material.button.MaterialButton;
 import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -39,6 +46,8 @@ public class ViagemActivity extends AppCompatActivity {
 
     private static final int CODIGO_PERMISSAO_CAMERA = 100;
     private static final int CODIGO_FOTO = 101;
+    private static final int CODIGO_PERMISSAO_LOCALIZACAO = 102;
+    private static final long TIMEOUT_LOCALIZACAO_MS = 20000;
 
     private EditText edtTitulo;
     private EditText edtLocal;
@@ -47,11 +56,51 @@ public class ViagemActivity extends AppCompatActivity {
     private ImageView imgFotoViagem;
     private MaterialButton btnSalvar;
     private MaterialButton btnTirarFoto;
+    private MaterialButton btnLocalizacao;
     private TextView txtTituloTela;
+    private TextView txtLocalizacao;
 
     private Viagem viagemEdicao;
     private File arquivoFoto;
     private String caminhoFotoAtual = "";
+
+    private LocationManager locationManager;
+    private LocationListener locationListener;
+    private boolean aguardandoLocalizacao = false;
+    private double latitudeAtual = 0;
+    private double longitudeAtual = 0;
+    private boolean temLocalizacao = false;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable timeoutLocalizacao = () -> {
+        if (!aguardandoLocalizacao) {
+            return;
+        }
+
+        aguardandoLocalizacao = false;
+        if (locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+            locationListener = null;
+        }
+
+        btnLocalizacao.setEnabled(true);
+        if (temLocalizacao) {
+            btnLocalizacao.setText(R.string.btn_atualizar_localizacao);
+            Toast.makeText(
+                    this,
+                    R.string.localizacao_ultima_conhecida,
+                    Toast.LENGTH_LONG
+            ).show();
+        } else {
+            btnLocalizacao.setText(R.string.btn_usar_localizacao);
+            txtLocalizacao.setText(R.string.localizacao_nao_capturada);
+            Toast.makeText(
+                    this,
+                    R.string.localizacao_tempo_esgotado,
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    };
 
     private final SimpleDateFormat formatoData =
             new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
@@ -68,13 +117,18 @@ public class ViagemActivity extends AppCompatActivity {
         imgFotoViagem = findViewById(R.id.imgFotoViagem);
         btnSalvar = findViewById(R.id.btnSalvar);
         btnTirarFoto = findViewById(R.id.btnTirarFoto);
+        btnLocalizacao = findViewById(R.id.btnLocalizacao);
         txtTituloTela = findViewById(R.id.txtTituloTela);
+        txtLocalizacao = findViewById(R.id.txtLocalizacao);
+
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
 
         ImageButton btnVoltar = findViewById(R.id.btnVoltar);
         btnVoltar.setOnClickListener(v -> finish());
 
         edtData.setOnClickListener(v -> abrirSeletorData());
         btnTirarFoto.setOnClickListener(v -> verificarPermissaoCamera());
+        btnLocalizacao.setOnClickListener(v -> verificarPermissaoLocalizacao());
         btnSalvar.setOnClickListener(v -> salvarViagem());
 
         viagemEdicao = (Viagem) getIntent().getSerializableExtra(EXTRA_VIAGEM);
@@ -83,6 +137,16 @@ public class ViagemActivity extends AppCompatActivity {
         } else {
             edtData.setText(formatoData.format(new Date()));
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacks(timeoutLocalizacao);
+        if (locationManager != null && locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+            locationListener = null;
+        }
+        super.onDestroy();
     }
 
     private void preencherFormulario() {
@@ -100,6 +164,13 @@ public class ViagemActivity extends AppCompatActivity {
         if (!caminhoFotoAtual.isEmpty()) {
             exibirFoto(caminhoFotoAtual);
             btnTirarFoto.setText(R.string.btn_trocar_foto);
+        }
+
+        latitudeAtual = viagemEdicao.getLatitude();
+        longitudeAtual = viagemEdicao.getLongitude();
+        temLocalizacao = latitudeAtual != 0 || longitudeAtual != 0;
+        if (temLocalizacao) {
+            atualizarTextoLocalizacao();
         }
     }
 
@@ -167,6 +238,9 @@ public class ViagemActivity extends AppCompatActivity {
         try {
             startActivityForResult(intent, CODIGO_FOTO);
         } catch (Exception e) {
+            if (arquivoFoto.exists()) {
+                arquivoFoto.delete();
+            }
             Toast.makeText(
                     this,
                     R.string.camera_indisponivel,
@@ -181,6 +255,188 @@ public class ViagemActivity extends AppCompatActivity {
             pasta.mkdirs();
         }
         return pasta;
+    }
+
+    private void verificarPermissaoLocalizacao() {
+        if (!temPermissaoLocalizacao()) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
+                    CODIGO_PERMISSAO_LOCALIZACAO
+            );
+            return;
+        }
+        obterLocalizacao();
+    }
+
+    private boolean temPermissaoLocalizacao() {
+        return ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void obterLocalizacao() {
+        if (aguardandoLocalizacao) {
+            return;
+        }
+
+        Location ultimaLocalizacao = obterUltimaLocalizacao();
+        if (ultimaLocalizacao != null) {
+            aplicarLocalizacao(ultimaLocalizacao);
+        }
+
+        ArrayList<String> provedores = new ArrayList<>();
+        boolean permissaoFina = ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED;
+
+        if (permissaoFina
+                && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            provedores.add(LocationManager.GPS_PROVIDER);
+        }
+        if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            provedores.add(LocationManager.NETWORK_PROVIDER);
+        }
+        if (provedores.isEmpty()
+                && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            provedores.add(LocationManager.GPS_PROVIDER);
+        }
+
+        if (provedores.isEmpty()) {
+            if (ultimaLocalizacao == null) {
+                Toast.makeText(
+                        this,
+                        R.string.localizacao_indisponivel,
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+            return;
+        }
+
+        aguardandoLocalizacao = true;
+        btnLocalizacao.setEnabled(false);
+        btnLocalizacao.setText(R.string.obtendo_localizacao);
+
+        locationListener = new LocationListener() {
+            @Override
+            public void onLocationChanged(@NonNull Location location) {
+                if (!aguardandoLocalizacao) {
+                    return;
+                }
+                concluirLocalizacao(location);
+            }
+
+            @Override
+            public void onStatusChanged(String provider, int status, Bundle extras) {
+            }
+
+            @Override
+            public void onProviderEnabled(@NonNull String provider) {
+            }
+
+            @Override
+            public void onProviderDisabled(@NonNull String provider) {
+            }
+        };
+
+        int solicitacoes = 0;
+        for (String provedor : provedores) {
+            try {
+                locationManager.requestSingleUpdate(
+                        provedor,
+                        locationListener,
+                        Looper.getMainLooper()
+                );
+                solicitacoes++;
+            } catch (SecurityException ignored) {
+                // Sem permissão para este provedor; tenta o próximo.
+            }
+        }
+
+        if (solicitacoes == 0) {
+            aguardandoLocalizacao = false;
+            locationManager.removeUpdates(locationListener);
+            locationListener = null;
+            btnLocalizacao.setEnabled(true);
+            btnLocalizacao.setText(temLocalizacao
+                    ? R.string.btn_atualizar_localizacao
+                    : R.string.btn_usar_localizacao);
+            if (ultimaLocalizacao == null) {
+                Toast.makeText(
+                        this,
+                        R.string.localizacao_indisponivel,
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+            return;
+        }
+
+        handler.postDelayed(timeoutLocalizacao, TIMEOUT_LOCALIZACAO_MS);
+    }
+
+    private Location obterUltimaLocalizacao() {
+        if (!temPermissaoLocalizacao()) {
+            return null;
+        }
+
+        Location melhor = null;
+        for (String provedor : locationManager.getProviders(true)) {
+            try {
+                Location local = locationManager.getLastKnownLocation(provedor);
+                if (local != null
+                        && (melhor == null || local.getTime() > melhor.getTime())) {
+                    melhor = local;
+                }
+            } catch (SecurityException ignored) {
+                // Ignora provedores sem permissão.
+            }
+        }
+        return melhor;
+    }
+
+    private void concluirLocalizacao(Location location) {
+        aguardandoLocalizacao = false;
+        handler.removeCallbacks(timeoutLocalizacao);
+
+        if (locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+            locationListener = null;
+        }
+
+        aplicarLocalizacao(location);
+        btnLocalizacao.setEnabled(true);
+        btnLocalizacao.setText(R.string.btn_atualizar_localizacao);
+        Toast.makeText(
+                this,
+                R.string.localizacao_sucesso,
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private void aplicarLocalizacao(Location location) {
+        latitudeAtual = location.getLatitude();
+        longitudeAtual = location.getLongitude();
+        temLocalizacao = true;
+        atualizarTextoLocalizacao();
+    }
+
+    private void atualizarTextoLocalizacao() {
+        txtLocalizacao.setText(getString(
+                R.string.localizacao_capturada,
+                formatarCoordenada(latitudeAtual),
+                formatarCoordenada(longitudeAtual)
+        ));
+        btnLocalizacao.setText(R.string.btn_atualizar_localizacao);
+    }
+
+    private String formatarCoordenada(double valor) {
+        return String.format(Locale.getDefault(), "%.6f", valor);
     }
 
     @Override
@@ -214,8 +470,8 @@ public class ViagemActivity extends AppCompatActivity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode,
-                                           String[] permissions,
-                                           int[] grantResults) {
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == CODIGO_PERMISSAO_CAMERA) {
@@ -226,6 +482,16 @@ public class ViagemActivity extends AppCompatActivity {
                 Toast.makeText(
                         this,
                         R.string.permissao_camera_negada,
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        } else if (requestCode == CODIGO_PERMISSAO_LOCALIZACAO) {
+            if (temPermissaoLocalizacao()) {
+                obterLocalizacao();
+            } else {
+                Toast.makeText(
+                        this,
+                        R.string.permissao_localizacao_negada,
                         Toast.LENGTH_LONG
                 ).show();
             }
@@ -271,11 +537,8 @@ public class ViagemActivity extends AppCompatActivity {
         viagem.setData(data);
         viagem.setObservacoes(observacoes);
         viagem.setCaminhoFoto(caminhoFotoAtual);
-
-        if (!editando) {
-            viagem.setLatitude(0);
-            viagem.setLongitude(0);
-        }
+        viagem.setLatitude(latitudeAtual);
+        viagem.setLongitude(longitudeAtual);
 
         ViagemDAO viagemDAO = new ViagemDAO(this);
         boolean sucesso = editando

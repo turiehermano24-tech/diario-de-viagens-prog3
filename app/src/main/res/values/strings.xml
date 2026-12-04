@@ -29,6 +29,18 @@
     <string name="camera_indisponivel">Nenhum aplicativo de câmera disponível</string>
     <string name="erro_foto">Não foi possível salvar a foto</string>
 
+    <string name="label_localizacao">Localização</string>
+    <string name="localizacao_nao_capturada">Nenhuma localização capturada</string>
+    <string name="btn_usar_localizacao">Usar localização atual</string>
+    <string name="btn_atualizar_localizacao">Atualizar localização</string>
+    <string name="obtendo_localizacao">Obtendo localização...</string>
+    <string name="localizacao_capturada">Latitude: %1$s\nLongitude: %2$s</string>
+    <string name="localizacao_sucesso">Localização capturada!</string>
+    <string name="localizacao_indisponivel">Ative a localização do aparelho e tente novamente</string>
+    <string name="localizacao_tempo_esgotado">Não foi possível obter uma localização nova</string>
+    <string name="localizacao_ultima_conhecida">Sem sinal novo; mantendo a última localização conhecida.</string>
+    <string name="permissao_localizacao_negada">Permissão de localização negada</string>
+
     <string name="label_observacoes">Observações</string>
     <string name="hint_observacoes">O que você viu e sentiu nesse lugar?</string>
     <string name="campos_obrigatorios">* Campos obrigatórios</string>

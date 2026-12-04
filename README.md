@@ -15,7 +15,7 @@ O app permite registrar os lugares visitados, guardando **foto**, **localizaçã
 - [x] Listagem das viagens na tela inicial com adapter customizado
 - [x] Formulário de cadastro/edição com validação e `DatePickerDialog`
 - [x] Foto tirada pela **câmera** do aparelho (`FileProvider`)
-- [ ] Captura da **localização atual** com `LocationManager`
+- [x] Captura da **localização atual** com `LocationManager`
 - [ ] Mapa com marcadores usando **osmdroid** e internet
 - [ ] Tela de detalhes com foto, data, local e observações
 
