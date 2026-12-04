@@ -42,6 +42,11 @@ public class MainActivity extends AppCompatActivity {
         btnNovaViagem.setOnClickListener(v ->
                 startActivity(new Intent(this, ViagemActivity.class))
         );
+
+        Button btnVerMapa = findViewById(R.id.btnVerMapa);
+        btnVerMapa.setOnClickListener(v ->
+                startActivity(new Intent(this, MapActivity.class))
+        );
     }
 
     @Override

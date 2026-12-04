@@ -16,7 +16,7 @@ O app permite registrar os lugares visitados, guardando **foto**, **localizaçã
 - [x] Formulário de cadastro/edição com validação e `DatePickerDialog`
 - [x] Foto tirada pela **câmera** do aparelho (`FileProvider`)
 - [x] Captura da **localização atual** com `LocationManager`
-- [ ] Mapa com marcadores usando **osmdroid** e internet
+- [x] Mapa com marcadores usando **osmdroid** e internet
 - [ ] Tela de detalhes com foto, data, local e observações
 
 ## 🛠️ Tecnologias
@@ -51,10 +51,14 @@ Ou pela linha de comando:
 | Permissão | Uso |
 |---|---|
 | `CAMERA` | Tirar a foto da viagem |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Obter a localização atual (próxima etapa) |
-| `INTERNET` / `ACCESS_NETWORK_STATE` | Carregar o mapa osmdroid (próxima etapa) |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Obter a localização atual |
+| `INTERNET` / `ACCESS_NETWORK_STATE` | Baixar os tiles do mapa osmdroid |
 
 As fotos são salvas em `getExternalFilesDir("midias")` e compartilhadas com a câmera via `FileProvider`.
+
+## 🗺️ Mapa
+
+O botão **Ver mapa** abre a `MapActivity`, que usa osmdroid com os tiles do OpenStreetMap. Cada viagem com latitude/longitude cadastrada vira um marcador; ao tocar no marcador aparecem título, local e data. O mapa enquadra automaticamente todos os pontos e exige conexão com a internet na primeira carga (depois os tiles ficam em cache).
 
 ## 🗃️ Banco de dados
 
@@ -78,12 +82,14 @@ app/src/main/
 ├── java/br/edu/uemg/diariodeviagens/
 │   ├── MainActivity.java
 │   ├── ViagemActivity.java
+│   ├── MapActivity.java
 │   ├── Adapter/ViagemAdapter.java
 │   ├── Model/Viagem.java
 │   └── DAO/ViagemDAO.java
 └── res/
     ├── layout/activity_main.xml
     ├── layout/activity_viagem.xml
+    ├── layout/activity_mapa.xml
     ├── layout/item_viagem.xml
     ├── values/...
     └── ...

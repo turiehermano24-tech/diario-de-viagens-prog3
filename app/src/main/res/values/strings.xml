@@ -8,6 +8,10 @@
     <string name="empty_description">Toque no botão abaixo para criar o seu primeiro registro com foto, localização e observações.</string>
 
     <string name="btn_adicionar_viagem">Adicionar viagem</string>
+    <string name="btn_ver_mapa">Ver mapa</string>
+    <string name="mapa_das_viagens">Mapa das viagens</string>
+    <string name="mapa_sem_viagens">Nenhuma viagem com localização registrada ainda.</string>
+    <string name="mapa_osm_credito">© OpenStreetMap</string>
     <string name="local_nao_informado">Local não informado</string>
     <string name="abrindo_detalhes">Abrir detalhes de: %1$s</string>
 
